@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Gully FC • Evening Kickabout</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172219;color:white;font:700 15px "Segoe UI",sans-serif;overflow:hidden;user-select:none}canvas{position:absolute;inset:0;z-index:-2}
+body:before{content:"";position:absolute;inset:0;background:linear-gradient(#141c2922,transparent 20%,transparent 75%,#06120b80);z-index:-1;pointer-events:none}
+header,footer,nav,#help,#notice,#panel{position:absolute;display:flex;align-items:center}
+header,nav{top:4vh;gap:3px}header,footer{left:3vw}nav{right:3vw;gap:8px}
+header,nav button,footer,#help,#notice,#panel{background:#101a20ed;box-shadow:0 5px 24px #07122333;border-radius:9px}
+header{overflow:hidden;font-size:16px;letter-spacing:.6px;height:48px}header b{padding:0 14px}header strong{font:900 23px Arial;color:#122022;padding:11px 14px;transform:skew(-7deg)}
+.lime{background:#ceff48}.red{background:#ff7749}time{font-variant-numeric:tabular-nums;padding:0 17px 0 14px;border-left:1px solid #fff3;color:#e4e8e9}
+button{border:0;cursor:pointer;font:inherit;color:white;padding:12px}nav button{width:46px;height:46px}button:hover{filter:brightness(1.3)}svg{width:22px;fill:currentColor}
+footer{bottom:5vh;gap:12px;padding:12px 22px 14px 15px;transform:skew(-6deg)}footer b{font:italic 900 29px Arial;color:#ceff48}footer div{width:116px;letter-spacing:1px}#track{height:5px;margin-top:6px;background:#ffffff30}#energy{height:100%;background:#ceff48}
+#help,#notice,#panel{left:50%;transform:translateX(-50%)}#help{bottom:5vh;gap:7px;padding:12px 17px;white-space:nowrap;font-size:13px}kbd{display:inline-block;font:700 12px Arial;padding:5px 6px;background:#ffffff22;border:1px solid #fff4;border-radius:5px;margin-right:4px}
+#notice{top:15%;padding:10px 20px;letter-spacing:1px;color:#ceff48;text-align:center}#panel{top:50%;transform:translate(-50%,-50%);padding:32px;flex-direction:column;gap:14px;min-width:320px;box-shadow:0 0 0 100vmax #08101a66}
+h1{margin:0;font:italic 900 38px Arial;text-transform:uppercase}#panel button{border-radius:6px;background:#ffffff20;width:100%}#panel #resume{color:#121d21;background:#ceff48}small{letter-spacing:2px;color:#ceff48}[hidden]{display:none!important}
+@media(max-width:1320px){#help{right:3vw;left:auto;transform:none;gap:7px;font-size:12px}}@media(max-width:820px){#help{bottom:2vh;flex-wrap:wrap;left:3vw;justify-content:center}footer{bottom:18vh}header{transform:scale(.78);transform-origin:left}}
+#panel{max-height:94vh;overflow:auto;width:min(470px,94vw);padding:20px;gap:9px;scrollbar-width:thin;scrollbar-color:#ceff48 #101a20}
+ :is(#options,#skillList){display:grid;grid-template-columns:1fr 1fr;width:100%;gap:7px}
+:is(#options,#skillList) label{display:flex;align-items:center;gap:7px;font-size:13px;padding:8px;background:#ffffff0d;border-radius:6px;cursor:pointer}
+:is(#options,#skillList) input{accent-color:#ceff48;width:16px;height:16px;flex:none}
+:is(#options,#skillList) label:has(:checked){color:#ceff48}
+#skillList label:first-child{grid-column:1/-1}#panel>*{flex-shrink:0}
+@media(max-width:1260px){#help{bottom:16vh;left:3vw;flex-wrap:wrap;justify-content:center}footer{bottom:3vh}}
+.mouseOff .mouseTip{display:none}
+</style></head><body>
+<header><b id="homeName">GULLY</b><strong class="lime" id="home">0</strong><strong class="red" id="away">0</strong><b id="awayName">BLOCK</b><time id="clock">03:00</time></header>
+<nav><button id="practice" style="width:auto;font-size:13px" title="Free kicks (F)">F · Free kicks</button><button id="playerView" title="Player close-up (V)" aria-label="Player close-up"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M3 21v-3a9 5 0 0 1 18 0v3Z"/></svg></button><button id="view" title="Change camera (C)" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M1 6Q1 4 3 4H14Q16 4 16 6V10L23 6V18L16 14V18Q16 20 14 20H3Q1 20 1 18Z"/></svg></button><button id="pause" title="Pause (Esc)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></nav>
+<footer><b id="num">07</b><div><span id="name">ARJUN</span><div id="track"><div id="energy"></div></div></div></footer>
+<div id="help"><span><kbd>WASD</kbd> Move<span class="mouseTip"> · Mouse look</span></span><span><kbd>Shift</kbd> Sprint</span><span><kbd>J U I O</kbd> Pass</span><span><kbd>Space</kbd> Shoot / Tackle</span><span title="Hold E and aim left or right while shooting"><kbd>E</kbd> Curl</span><span><kbd>L</kbd> Shield</span><span><kbd>X</kbd> Slide · <kbd>Z</kbd> Jockey</span><span><kbd>Q</kbd> Switch</span><span><kbd>1–7</kbd> Skills</span></div>
+<div id="caller" hidden style="position:absolute;transform:translate(-50%,-100%);background:#ceff48;color:#121d21;padding:5px 9px;border-radius:6px;pointer-events:none;font-size:12px"></div>
+<div id="charge" hidden style="position:absolute;bottom:17vh;left:50%;transform:translateX(-50%);background:#101a20ed;padding:10px 16px;border-radius:8px"><b id="passType"></b> <progress id="power" max="1" style="accent-color:#ceff48;vertical-align:middle"></progress></div>
+<div id="card" hidden style="position:absolute;left:3vw;top:25%;background:#101a20ed;border-left:9px solid gold;padding:12px 16px;border-radius:5px"></div>
+<div id="replay" hidden style="position:absolute;top:14%;left:4%;padding:8px 14px;background:#101a20ed;color:#ceff48;font:bold 13px Arial;letter-spacing:2px;border-radius:6px">▶ REPLAY</div><div id="notice">MOVE TO KICK OFF ↑</div>
+<section id="panel" hidden><small>GULLY FC &nbsp; / &nbsp; 6 V 6</small><h1 id="title">Paused</h1><div id="result"></div><label style="display:flex;align-items:center;gap:14px">Time of day <select id="daytime" style="background:#273942;color:white;border:1px solid #ffffff40;border-radius:5px;padding:5px 10px;font:inherit"><option value="0">Afternoon</option><option value="1" selected>Sunset</option><option value="2">Night</option></select></label>
+<div id="profile" style="color:#ceff48;font-size:12px;text-align:center;line-height:1.6"></div><div style="font-size:13px">V · Player view &nbsp; C · Match camera</div><small class="mouseTip" style="letter-spacing:0">Mouse to turn · Hold left to run · Right-click to shoot / tackle</small><div style="font-size:13px">Hold & release · J Ground · U Loft · I Through · O Cross</div>
+<label style="display:flex;align-items:center;gap:12px;width:100%">Pass assist<input id="aimAssist" type="range" min="0" max="100" step="5" value="100" style="accent-color:#ceff48;flex:1"><output id="assistLevel"></output></label><div id="skillList"></div><small style="letter-spacing:0">Use 1–7 with the ball close · Hold A or D to pick a side</small>
+<small style="letter-spacing:0">R Fake shot · T Fake pass · R during wind-up cancels the kick</small>
+<button id="resume">Resume</button><button id="restart">New match</button><button id="leave" onclick="location.replace(location.pathname+location.search)">Return to lobby</button>
+<details style="width:100%"><summary style="cursor:pointer;padding:8px 0">More settings</summary><div id="options"></div></details></section>
+<link rel="stylesheet" href="lobby.css">
+<main id="lobby">
+ <div class="wrap">
+  <div class="brand"><em>G</em> GULLY FC <span>6 A SIDE　 /　 FRIENDLIES</span></div>
+  <div class="split">
+   <section class="entry">
+    <small>01　/　MATCH LOBBY</small>
+    <h1>YOUR TURF.<br><i>YOUR SIX.</i></h1>
+    <p>Name your squad, then take on a friend or play the computer.</p>
+    <div id="choices">
+     <button id="create">Host a room <span>↗</span></button>
+     <label class="friends" for="roomCode">Play with friends</label><form id="joinForm"><input id="roomCode" placeholder="ROOM CODE" aria-label="Room code" maxlength="10" autocomplete="off" required><button>Join room →</button></form>
+     <button id="solo">Play with computer <span>→</span></button>
+    </div>
+    <div id="waiting" hidden><small id="status"></small><h2 id="invite"></h2><div id="opponent" hidden></div><button id="copy">Copy invite link</button><button id="start" hidden>Start match →</button><button id="cancel">Back to lobby</button></div>
+    <p id="feedback" role="status"></p>
+   </section>
+   <section class="squad" id="squad">
+    <div class="editrow"><small>02　/　YOUR SQUAD</small><button id="adjust">Adjust your team</button></div>
+    <label>Team name <input id="club" maxlength="16" value="GULLY" autocomplete="off"></label>
+    <label id="kitRow" hidden>Jersey color <input type="color" id="kit" value="#b9ee22"></label><div id="pitch"><div class="box"></div><div class="box bottom"></div></div>
+    <div class="tip" id="tip">FORMATION　 /　 2 – 2 – 1</div>
+   </section>
+  </div>
+  <div class="note">DESKTOP　 /　 KEYBOARD + MOUSE <span>Private match　·　Share codes only with friends</span></div>
+ </div>
+</main>
+<script type="text/plain" data-src="three.min.js"></script><script type="text/plain" data-src="world.js"></script><script type="text/plain" data-src="poses.js"></script><script type="text/plain" data-src="animation.js"></script><script type="text/plain" data-src="motion.js"></script><script type="text/plain" data-src="physics.js"></script><script type="text/plain" data-src="net.js"></script><script type="text/plain" data-src="players.js"></script><script type="text/plain" data-src="control.js"></script><script type="text/plain" data-src="match.js"></script><script type="text/plain" data-src="passing.js"></script><script type="text/plain" data-src="defence.js"></script><script type="text/plain" data-src="performance.js"></script><script type="text/plain" data-src="sunset.js"></script><script type="text/plain" data-src="graphics.js"></script><script type="text/plain" data-src="post.js"></script><script type="text/plain" data-src="turf.js"></script><script type="text/plain" data-src="stadium.js"></script><script type="text/plain" data-src="replay.js"></script><script type="text/plain" data-src="game.js"></script><script type="text/plain" data-src="online.js"></script><script src="lobby.js"></script></body></html>

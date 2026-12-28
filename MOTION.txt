@@ -1,0 +1,10 @@
+Gully FC locomotion data
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+https://mocap.cs.cmu.edu/
+BVH conversion by Bruce Hahne, mirrored at https://github.com/una-dinosauria/cmu-mocap
+Source excerpts in poses.js are adapted to the Gully FC player rig.
+For a rebuild, place data/002/02_01.bvh, data/002/02_03.bvh, data/009/09_01.bvh,
+data/009/09_05.bvh and data/016/16_32.bvh from that mirror beside retarget.cjs
+using just the filenames. Run node retarget.cjs. The game itself runs offline.
+Speed slots and cadence are tuned for the game. Sprint uses an adapted run.

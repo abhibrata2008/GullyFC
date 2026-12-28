@@ -1,0 +1,46 @@
+body:has(#lobby)>:is(header,footer,nav,div,section){display:none!important}
+#lobby{position:fixed;inset:0;overflow:auto;z-index:20;background:radial-gradient(ellipse at 83% 24%,#254636,transparent 60%),#0a1618;color:#faf9ea;font:600 16px 'Segoe UI',sans-serif;user-select:text}
+.wrap{margin:auto;width:min(1100px,90%);min-height:100%;display:flex;flex-direction:column}
+.brand,.note,.squad label,#lobby button{display:flex;align-items:center;justify-content:space-between}
+.brand{justify-content:flex-start;font:italic 1000 23px Arial;gap:12px;padding:24px 0;border-bottom:1px solid #ffffff26}
+.brand em{background:#ceff48;transform:skew(-10deg);padding:4px 10px;color:#101a20}
+.brand span,.note,.tip{margin-left:auto;font:700 11px 'Segoe UI',sans-serif;letter-spacing:1px;color:#bcc9bf}
+.split{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:center;padding:32px 0}
+#lobby h1{font:italic 1000 clamp(52px,6.4vw,94px)/.91 Arial;letter-spacing:-.065em;margin:24px 0 18px}
+#lobby i,#feedback{color:#ceff48}
+#lobby p{font-weight:500;color:#c2d1cc;max-width:370px;line-height:1.5;margin:12px 0 24px}
+#lobby #feedback{margin:12px 0 0;color:#edffaf}
+#lobby button,#lobby input{font:inherit;background:#ffffff0f;color:inherit;border-radius:9px;border:1px solid #ffffff38;min-width:0;width:100%;padding:14px 18px}
+#lobby input:focus{outline:2px solid #ceff48}
+#lobby button:hover{background:#ffffff20}
+#lobby :is(#create,#start,#copy){background:#ceff48;color:#102024;font-weight:800}
+#joinForm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+#roomCode{text-transform:uppercase;letter-spacing:2px}
+#lobby #solo,#lobby #cancel{border:none;background:transparent;padding-left:0;color:#ceff48}
+#invite{font:900 38px Arial;letter-spacing:3px;margin:15px 0}
+.squad{border-radius:20px;background:#102a24;padding:24px;border:1px solid #ffffff26;box-shadow:0 22px 60px #0002}
+.squad label{margin:16px 0;gap:12px;font-size:14px;white-space:nowrap}
+#lobby #club{width:67%;padding:9px 13px}
+#pitch{position:relative;height:clamp(318px,46vh,490px);background:linear-gradient(transparent 49.8%,#ffffff47 49.8% 50.2%,transparent 50.2%),repeating-linear-gradient(#1e533d 0 10%,#1b4c38 10% 20%);border:1px solid #ffffff50;border-radius:8px;overflow:hidden}
+#pitch:before,.box{content:"";position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #ffffff47;border-radius:50%}
+.box{top:-1px;width:48%;height:16%;transform:translateX(-50%);border-radius:0}
+.box.bottom{top:auto;bottom:-1px}
+#pitch label{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;grid-template-columns:1fr;gap:3px;margin:0;width:36%}
+#pitch b{background:#ceff48;color:#11221b;padding:8px 13px;font:900 14px Arial;clip-path:polygon(32% 0,44% 10%,56% 10%,68% 0,100% 19%,92% 47%,80% 42%,80% 100%,20% 100%,20% 42%,8% 47%,0 19%)}
+#pitch label:nth-last-child(3) b{background:#ff995e}
+#pitch input{text-align:center;padding:4px 2px;background:#081b19cc;border:1px solid #ffffff22;border-radius:5px;font-size:13px}
+.tip{text-align:center;margin-top:12px}
+.note{width:100%;border-top:1px solid #ffffff26;padding:20px 0;gap:14px}
+@media(max-width:760px){.split{grid-template-columns:1fr;gap:24px}.brand span{font-size:9px}.squad{padding:15px}.note{flex-wrap:wrap}#lobby h1{font-size:14vw}}
+
+.friends{display:block;margin-top:18px;font-size:14px;color:#cbd8d3}
+.editrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#lobby #adjust{width:auto;padding:9px 14px;color:#ceff48;font-size:14px}
+#lobby #kit{width:67%;height:36px;padding:2px 4px;cursor:pointer}
+#pitch label b,#pitch label:nth-last-child(3) b{background:var(--kit);color:var(--ink)}
+#squad input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+#squad.editing input{border-color:#ceff48aa}
+#lobby #opponent{padding:12px 15px;border-left:5px solid var(--away);background:#ffffff0e;margin:14px 0;line-height:1.7;overflow-wrap:anywhere}
+#lobby #feedback{overflow-wrap:anywhere}
+header b{max-width:20vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+@media(max-height:740px) and (min-width:761px){.brand,.note{padding:10px 0}.split{padding:14px 0}.squad{padding:14px 20px}.squad label{margin:10px 0}#lobby h1{font-size:clamp(46px,5.7vw,78px);margin:14px 0}#lobby p{margin:8px 0 14px}#pitch{height:300px}#lobby #feedback:empty{display:none}}
