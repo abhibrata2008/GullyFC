@@ -1,5 +1,4 @@
 "use strict";
-option(91,'Replay depth of field');
 let replayActive=false;
 const replayFrames=[],replayLive={},replayNodes=[],replayQ=new T.Quaternion(),replayV=new T.Vector3();
 function saveFrame(f){
@@ -8,6 +7,7 @@ function saveFrame(f){
   for(const p of players)replayNodes.push(...new Set([p.root,p.g,p.upper,p.rig.head,...p.rig.skeleton.bones]))
  }
  f.time=elapsed;
+ f.motion=players.map(p=>p.sourcePose||['Idle',0]);
  f.pose??=new Float64Array(replayNodes.length*7);
  let i=0;
  for(const node of replayNodes){
@@ -21,6 +21,12 @@ function saveFrame(f){
  return f
 }
 function showFrame(a,b=a,t=0){
+ players.forEach((p,j)=>{
+  const x=a.motion?.[j],y=b.motion?.[j];
+  if(!Array.isArray(x)||typeof x[0]!=='string'||(x[0]&&!Object.hasOwn(sourceClips,x[0]))||!Number.isFinite(x[1]))return;
+  p.sourcePose=x;
+  if(x[0]===y?.[0]&&Number.isFinite(y[1])&&Math.abs(x[1]-y[1])<.5)p.sourcePose=[x[0],x[1]+(y[1]-x[1])*t]
+ });
  let i=0;
  for(const node of replayNodes){
   node.position.fromArray(a.pose,i).lerp(replayV.fromArray(b.pose,i),t);

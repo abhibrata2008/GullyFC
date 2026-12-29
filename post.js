@@ -1,9 +1,4 @@
 "use strict";
-option(83,'Filmic colour');
-option(82,'Bloom & lens flare');
-option(81,'Sun shafts');
-option(80,'Wet reflections');
-option(79,'Ambient occlusion');
 const imagePass=new T.Scene(),flatCamera=new T.Camera();
 const fx={focusDepth:{value:0},
  imageTex:{value:null},depthTex:{value:null},pixel:{value:new T.Vector2()},
@@ -84,7 +79,7 @@ const imageMaterial=new T.ShaderMaterial({depthTest:false,depthWrite:false,unifo
    lit+=step(uvz.z,depth)*mist*smoothstep(-.1,1.,pt.y)*(1.-smoothstep(6.,12.,pt.y));
    pt+=increment;
   }
-  return vec3(1.,.69,.34)*lit*distanceFog*back*.00034;
+  return vec3(1.,.69,.34)*lit*distanceFog*back*.000036;
  }
  void main(){
   vec4 surface=texture2D(imageTex,coord);
@@ -120,7 +115,7 @@ const imageMaterial=new T.ShaderMaterial({depthTest:false,depthWrite:false,unifo
    vec2 axis=.5-coord;
    vec3 ghost=textureLod(highlights,.5+axis*.88,2.8).rgb*vec3(.038,.057,.074)
              +textureLod(highlights,.5+axis*.56,3.7).rgb*vec3(.06,.033,.022);
-   color+=.65*glow+ghost;
+   color+=.28*glow+.35*ghost;
   }
   if(filmic){
    float exposure=texture2D(meter,vec2(.5)).r*2.;

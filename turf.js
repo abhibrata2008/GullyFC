@@ -1,6 +1,4 @@
 "use strict";
-option(84,'Pitch wear');
-option(86,'Chalked grass');
 // R = exposed earth, G = growth variation, B = stud scuffs.
 // Texture coordinates run from -32 to 32 metres along both axes.
 const turfSize=512,texels=turfSize/64;
@@ -101,7 +99,6 @@ function turfShader(shader,canopy){
  `)
 }
 
-option(85,'Turf interaction');
 const tracks=turfMap(),bent=new Set();
 turfUniforms.tracks={value:tracks};turfUniforms.interactOn={value:1};
 const chunks=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),new T.MeshStandardMaterial({roughness:1}),96);

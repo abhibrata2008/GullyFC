@@ -1,5 +1,4 @@
 "use strict";
-option(41,'Separate touches');
 function horizontalGap(p){return Math.hypot(bp.x-p.pos.x,bp.z-p.pos.z)}
 function looseBall(){
  clearQueue();
@@ -8,6 +7,7 @@ function looseBall(){
 }
 const touchDrag=2.45;
 function pushTouch(p,dir,duration,distance){
+ playCue('touch');
  const side=p.touchCount++%2;
  // Predict how far the runner will travel by the next contact. The ball
  // coasts under rolling resistance in between impulses.
@@ -51,7 +51,6 @@ function tapPose(p,f){
  f.rotation.slerp(p.root.quaternion,1-t)
 }
 
-option(42,'First touch');
 function trapQuality(p,incoming){
  const speed=incoming.length();
  // A pass arriving against the player's facing direction is easiest to cushion.
@@ -64,6 +63,7 @@ function trapQuality(p,incoming){
  return clamp(.83+.38*rating(p,'controlSkill')-challenge-.13*strain(p),.02,1)
 }
 function receiveBall(p){
+ if(p.id===3){p.caughtAt=elapsed;playCue('save')}
  if(!features[42]||p.id===3){possess(p);lock=.5;return}
  const incoming=velocity.clone().sub(p.vel);
  const quality=trapQuality(p,incoming),error=1-quality;
@@ -88,7 +88,6 @@ function receiveBall(p){
  }
 }
 
-option(43,'Momentum turns');
 function moveWithMomentum(p,dt){
  const speed=p.vel.length(),desired=p.intent.length();
  if(!features[43]||p.action||p.warp||drill){
@@ -128,7 +127,6 @@ function plantTurn(p,i,f){
  return true
 }
 
-option(44,'Shielding');
 function strength(p){return (.75+.25*p.energy)*p.rig.build**2*(1+.7*(rating(p,'balance')-.8))}
 function updateShield(p,dt){
  p.guard=null;

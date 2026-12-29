@@ -1,13 +1,4 @@
 "use strict";
-const features={};
-function option(number,title){
- const label=document.createElement('label'),input=document.createElement('input');
- input.type='checkbox';input.id='opt'+number;input.checked=true;
- features[number]=true;
- input.onchange=()=>{features[number]=input.checked};
- label.append(input,title);document.getElementById(number>=52&&number<=56||number>=67&&number<=69?'skillList':'options').append(label)
-}
-option(23,'Inertialization');
 
 // Cubic inertial offsets preserve outgoing angular velocity at a transition.
 // The live clip continues immediately. Both correction and rate reach zero.
@@ -26,7 +17,6 @@ function inertialOffset(m,k){
  return (1-u)**2*((1+2*u)*m.offset[k]+u*duration*m.rateError[k])
 }
 
-option(24,'Stride warping');
 function strideRate(p,speed,nominal,dt){
  const m=p.motion;
  if(!m.lastPosition)m.lastPosition=p.pos.clone();
@@ -47,7 +37,6 @@ function warpStride(p,f){
  f.point.addScaledVector(p.dir,clamp(along*(p.motion.strideScale-1),-.095,.095))
 }
 
-option(25,'Lean and banking');
 function bankBody(p,dt){
  const m=p.motion;
  if(!m.lastVelocity){m.lastVelocity=new V();m.lean=0;m.bank=0}
@@ -66,7 +55,6 @@ function bankBody(p,dt){
  }
 }
 
-option(26,'Run-up planning');
 // The free kick has three measured contacts. Alternate support sides and
 // end with the left ankle just behind and beside the stationary ball.
 function placeKicker(){
@@ -75,7 +63,6 @@ function placeKicker(){
  active.vel.setScalar(0);active.dir.set(0,0,-1);resetMotion(active);
  drill.run=null
 }
-document.getElementById('opt26').addEventListener('change',placeKicker);
 function beginApproach(){
  const p=active;
  const marks=[[-.237,-4.05],[-.035,-4.05],[-.247,-4.57],[-.032,-5.22],[-.244,-5.94]];
@@ -110,7 +97,6 @@ function plannedFoot(p,i,f){
  return true
 }
 
-option(27,'Look-at IK');
 // Solve the gaze chain from a single world target, allocating residual
 // yaw and elevation to the eyes after slower head and spine tracking.
 const gazeRay=new V(),gazeInverse=new T.Quaternion();
@@ -136,7 +122,6 @@ function lookAtBall(p,dt){
          clamp(gaze.lift-r.head.rotation.x-p.upper.rotation.x,-.35,.35)]
 }
 
-option(28,'Secondary motion');
 function secondaryMotion(p,dt){
  const m=p.motion,r=p.rig;
  const state=m.secondary??={speed:0,settle:0,rate:0,swing:0};
@@ -161,7 +146,6 @@ function secondaryMotion(p,dt){
  }
 }
 
-option(29,'Wall behaviour');
 function wallMotion(d,dt){
  d.wallTime=(d.wallTime||0)+dt;
  const t=d.wallTime;
@@ -200,7 +184,6 @@ function wallPose(p){
  }
 }
 
-option(30,'Active ragdoll');
 // Reduced articulated dynamics. Each joint has an angular inertia, limit
 // and motor pulling it toward the current animation. Parent-child damping
 // passes momentum down the chain without displacing the gameplay collider.

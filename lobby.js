@@ -2,6 +2,24 @@
 // This file is also loaded by the headless match tests.
 if(typeof location!=='undefined' && location.href)(()=>{
  const el=id=>document.getElementById(id);
+ setTimeout(()=>{el('splash').remove();el('lobby')?.removeAttribute('inert')},3000);
+ const wrap=document.querySelector('#lobby .wrap');
+ const lengthChoice=el('matchMinutes'),ground=el('groundChoice');
+ for(let m=1;m<=90;m++)lengthChoice.add(new Option(m+' min',m));
+ const minutes=()=>Number(lengthChoice.value)||3;
+ function showHalves(){
+  const half=minutes()/2;
+  el('halfLength').textContent='Two halves · '+Math.floor(half)+(half%1?':30':':00')+' each'
+ }
+ lengthChoice.value='3';lengthChoice.onchange=showHalves;showHalves();
+ function choose(touch){
+  document.body.classList.toggle('touch',touch);
+  el('changeInput').textContent=(touch?'Mobile':'Desktop')+' · Change controls';
+  el('device').hidden=true;wrap.hidden=false
+ }
+ el('desktop').onclick=()=>choose(false);
+ el('mobile').onclick=()=>choose(true);
+ el('changeInput').onclick=()=>{wrap.hidden=true;el('device').hidden=false;el('lobby').scrollTop=0};
  const defaults=['GULLY','ARJUN','KABIR','RAJ','DEV','VIR','ISHAAN'];
  const tidy=(v,i)=>typeof v==='string'&&v.trim()?v.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,i?12:16)||defaults[i]:defaults[i];
  let initial=defaults;
@@ -36,7 +54,11 @@ if(typeof location!=='undefined' && location.href)(()=>{
  const code=el('roomCode'),info=s=>el('feedback').textContent=s;
  const invited=location.hash.slice(1).toUpperCase();
  if(/^[A-Z2-9]{10}$/.test(invited)){code.value=invited;info('Set your lineup, then choose Join room.')}
- el('cancel').onclick=()=>location.replace(location.pathname+location.search);
+ const returnToLobby=()=>{
+  if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);
+  location.reload()
+ };
+ el('cancel').onclick=el('leave').onclick=returnToLobby;
  function save(){
   const data=fields.map((e,i)=>tidy(e.value,i));
   try{localStorage.setItem('gully-squad',JSON.stringify(data));localStorage.setItem("gully-kit",kit.value)}catch{}
@@ -59,7 +81,7 @@ if(typeof location!=='undefined' && location.href)(()=>{
   if(launched){
    document.exitPointerLock?.();
    const box=document.createElement('dialog');box.style.cssText='background:#102024;color:white;padding:32px;border:1px solid #ceff48;border-radius:14px';
-   const back=document.createElement('button');back.textContent='Return to lobby';back.style.cssText='background:#ceff48;color:#102024;margin-left:15px';back.onclick=el('cancel').onclick;
+   const back=document.createElement('button');back.textContent='Return to lobby';back.style.cssText='background:#ceff48;color:#102024;margin-left:15px';back.onclick=returnToLobby;
    box.append(message,back);document.body.append(box);box.oncancel=e=>e.preventDefault();box.showModal();return
   }
   el('waiting').hidden=false;el('status').textContent='ROOM UNAVAILABLE';
@@ -68,10 +90,11 @@ if(typeof location!=='undefined' && location.href)(()=>{
  async function launch(home,away,role){
   if(launched||closed)return;
   launched=true;clearTimeout(timeout);info('Loading the stadium…');
-  window.fixture={home,away,role,connection,fail};
+  window.fixture={pitch:ground.value,minutes:minutes(),home,away,role,connection,fail,touch:document.body.classList.contains("touch")};
+  el("clock").textContent=String(minutes()).padStart(2,"0")+":00";
   try{
    await Promise.all([...document.querySelectorAll('script[data-src]')].map(s=>script(s.dataset.src)));
-   if(!closed)el('lobby').remove()
+   if(!closed){matchAudio.enter();el('lobby').remove()}
   }catch{fail('Game files could not load. Refresh and try again.')}
  }
  el('solo').onclick=()=>launch(squad(),['BLOCK','ALI','SAM','NEIL','ROHAN','OM','ARYAN',kit.value==='#ff4b22'?'#b9ee22':'#ff4b22'],'solo');
@@ -81,7 +104,7 @@ if(typeof location!=='undefined' && location.href)(()=>{
   const mine=squad();el('waiting').hidden=false;el('copy').hidden=true;
   const status=s=>el('status').textContent=s;
   status('CONNECTING…');info('Keep this tab open while you play.');
-  const prefix='gully6-v1-'+(location.search.includes('compact')?'s':'l')+'-';
+  const prefix='gully6-v1-'+(features[47]?'l':'s')+'-';
   timeout=setTimeout(()=>fail('Connection timed out. Check your code or try another network.'),25000);
   try{
    await script('peerjs.min.js');
@@ -97,7 +120,7 @@ if(typeof location!=='undefined' && location.href)(()=>{
     c.on('close',()=>fail('Your friend left the room.'));
     c.on('open',()=>{
      clearTimeout(timeout);timeout=setTimeout(()=>fail('No response from the other player.'),20000);
-     c.send({team:mine})
+     c.send(host?{team:mine,minutes:minutes(),pitch:ground.value}:{team:mine})
     });
     c.on('data',msg=>{
      if(launched||!msg||closed)return;
@@ -114,11 +137,20 @@ if(typeof location!=='undefined' && location.href)(()=>{
       el('copy').hidden=true;info((clash?'Matching colors. The away side will wear an alternate kit. ':'')+(host?'Start when you’re ready.':'Waiting for the host to start…'));
       el('invite').style.cssText='font-size:24px;overflow-wrap:anywhere';
       el('invite').textContent=(host?mine:opponent)[0]+' vs '+(host?opponent:mine)[0];
+      const duration=host?minutes():msg.minutes;
+      if(Number.isInteger(duration)&&duration>=1&&duration<=90){
+       const pitchName=Array.from(ground.options).find(o=>o.value===(host?ground.value:msg.pitch))?.text;
+       el('status').textContent='SQUADS READY · '+duration+' MIN'+(pitchName?' · '+pitchName:'')
+      }
       if(host){
        el('start').hidden=false;
-       el('start').onclick=()=>{el('start').disabled=true;c.send({kickoff:true});launch(mine,opponent,'host')}
+       el('start').onclick=()=>{el('start').disabled=true;c.send({kickoff:true,pitch:ground.value,minutes:minutes()});launch(mine,opponent,'host')}
       }
-     }else if(!host&&opponent&&msg.kickoff===true)launch(opponent,mine,'guest')
+     }else if(!host&&opponent&&msg.kickoff===true){
+      if(['Court','Grass_Field','Dirt_Field'].includes(msg.pitch))ground.value=msg.pitch;
+      lengthChoice.value=String(Number.isInteger(msg.minutes)&&msg.minutes>=1&&msg.minutes<=90?msg.minutes:3);
+      launch(opponent,mine,'guest')
+     }
     })
    }
    peer.on('connection',c=>{if(host)attach(c);else c.close()});

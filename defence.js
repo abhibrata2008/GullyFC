@@ -1,5 +1,4 @@
 "use strict";
-option(62,"Timed standing tackle");
 function resetDefence(p){
  p.misstep=null;p.poke=null;p.jockey=false;p.recovery=0;p.impact=null
 }
@@ -62,7 +61,6 @@ function trySteal(p){
  if(p.pos.distanceTo(bp)<tackleReach(p,p.id===3?1.13:.8)){possess(p);lock=.78;return true}
 }
 
-option(63,'Slide momentum');
 function stepSlide(p,dt){
  const a=p.action;
  a.age+=dt;
@@ -73,7 +71,6 @@ function stepSlide(p,dt){
  }
 }
 
-option(64,'Jockeying');
 function jockey(p,v){
  p.jockey=false;
  if(!features[64]||!owner||owner.side===p.side||p.id===3||busy(p))return false;
@@ -93,7 +90,6 @@ function jockey(p,v){
  return exposed?3.45:2.15
 }
 
-option(65,'Contact & cards');
 const dismissed=[];
 let cardTime=0;
 function resetCards(){
@@ -158,7 +154,6 @@ function judge(p,victim,point,kind,entry){
  return foul(p,victim)
 }
 
-option(66,'Stumbles & falls');
 function reactToHit(p,point,relative){
  if(!features[66]||p.impact||p.action||p.warp||relative.length()<2)return;
  const low=point.y<.57,force=relative.length();
@@ -166,7 +161,7 @@ function reactToHit(p,point,relative){
  const local=relative.clone().applyQuaternion(p.root.quaternion.clone().invert());
  local.y=0;local.normalize();
  const side=point.clone().sub(p.pos).applyQuaternion(p.root.quaternion.clone().invert()).x;
- p.impact={age:0,low,fall,axis:flat(local.z,-local.x),side:Math.sign(side||local.x)||1,
+ playCue(fall?"fall":"collision");p.impact={age:0,low,fall,axis:flat(local.z,-local.x),side:Math.sign(side||local.x)||1,
   power:clamp(force/9,.3,1),duration:fall?1.12:.46};
  p.vel.addScaledVector(relative,.22);p.skill=p.poke=p.cut=null;p.jockey=false;
  if(fall&&owner===p){looseBall();velocity.copy(relative).multiplyScalar(.33)}
@@ -205,7 +200,6 @@ function whistleStep(r,dt){
  if(r.pending<=0)arrange(r.kind,r.side,r.spot)
 }
 
-option(71,'Defender reactions');
 function readFeint(p,m){
  if(!features[71]||m.index===0||m.index===3)return;
  const exit=m.travel.clone().normalize();

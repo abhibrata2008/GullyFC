@@ -1,5 +1,4 @@
 "use strict";
-option(76,'PBR materials');
 const finish={value:1},metalwork=[],leather=[],pbrGlass=[];
 function buildStand(){
  const steel=new T.MeshStandardMaterial({color:0x698098,metalness:.78,roughness:.31});
@@ -36,7 +35,7 @@ function buildStand(){
  for(let j=0;j<9;j++)panel(steel,0,7,3+j*.5,21,.09,.44);
  for(const [mat,matrices] of batches){
   const mesh=new T.InstancedMesh(cube,mat,matrices.length);
-  matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
+  matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.castShadow=mesh.receiveShadow=true;venue.add(mesh)
  }
 }
 function initGraphics(){
@@ -62,16 +61,17 @@ function updateMaterials(){
  turfTiles[0].material.roughness=lastFinish?.72:1
 }
 function renderMatch(dt){
+ updateVenueNets();
  dust.visible=features[81];dust.position.x=sin(elapsed*.21)*.65;
  updateStadium(dt);updateMaterials();updateSky();weather();followShadows();
  present(dt)
 }
 
 function decodeSunset(){
- const file=atob(sunsetRGBE),w=1024,h=512;
- let pos=file.indexOf('+X 1024\n')+8;
+ const file=atob(fieldSky),w=2048,h=1024;
+ let pos=file.indexOf('+X 2048\n')+8;
  const data=new Uint16Array(w*h*4),scan=new Uint8Array(w*4);
- // Rotate the capture in longitude to put the sunset over the stand.
+ // Decode the clear-sky RGBE panorama supplied with the neighbourhood.
  for(let y=0;y<h;y++){
   pos+=4;
   for(let i=0;i<scan.length;){
@@ -80,20 +80,19 @@ function decodeSunset(){
    else for(let j=0;j<n;j++)scan[i++]=file.charCodeAt(pos++)
   }
   for(let x=0;x<w;x++){
-   const scale=2**(scan[3*w+x]-136),k=((h-1-y)*w+((x+625)%w))*4;
+   const scale=2**(scan[3*w+x]-136),k=((h-1-y)*w+x)*4;
    for(let c=0;c<3;c++)data[k+c]=T.DataUtils.toHalfFloat(Math.min(65000,scan[c*w+x]*scale));
    data[k+3]=15360
   }
  }
  return {data}
 }
-option(77,'HDR sky lighting');
 const ambient=scene.children.find(o=>o.isHemisphereLight);
 let sunset,ibl,previousSky;
 function setupSky(){
  if(!renderer.getContext)return;
  const {data}=decodeSunset();
- sunset=new T.DataTexture(data,1024,512,T.RGBAFormat,T.HalfFloatType);
+ sunset=new T.DataTexture(data,2048,1024,T.RGBAFormat,T.HalfFloatType);
  sunset.mapping=T.EquirectangularReflectionMapping;
  sunset.magFilter=sunset.minFilter=T.LinearFilter;sunset.needsUpdate=true;
  const generator=new T.PMREMGenerator(renderer);
@@ -108,7 +107,6 @@ function updateSky(){
  scene.traverse(o=>{if(o.material?.isMeshStandardMaterial)o.material.envMapIntensity=.57})
 }
 
-option(78,'Cascaded soft shadows');
 let closeSun;
 function initShadows(){
  closeSun=new T.DirectionalLight(sun.color,0);
@@ -175,7 +173,7 @@ function buildBoards(){
  for(const end of [-1,1])for(let i=-1;i<=1;i++){
   const board=new T.Mesh(new T.PlaneGeometry(13,.88),mat);
   board.position.set(i*13.1,.74,end*(Z+3.21));board.rotation.y=end<0?0:pi;
-  board.receiveShadow=true;scene.add(board)
+  board.receiveShadow=true;venue.add(board)
  }
 }
 
@@ -185,6 +183,6 @@ function buildDust(){
  for(let i=0;i<680;i++)points.push(sin(i*271.94)*12,1+2.8*(1+sin(i*552.89)),-Z+3+sin(i*313.72)*5);
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
- dust=new T.Points(geo,new T.PointsMaterial({color:0xffdea2,size:.025,transparent:true,opacity:.38,depthWrite:false,blending:T.AdditiveBlending}));
+ dust=new T.Points(geo,new T.PointsMaterial({color:0xffdea2,size:.025,transparent:true,opacity:.055,depthWrite:false,blending:T.AdditiveBlending}));
  scene.add(dust)
 }

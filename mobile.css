@@ -1,0 +1,59 @@
+#device{min-height:100%;display:grid;place-items:center;padding:24px;text-align:center}
+#lobby #device h1{font-size:clamp(44px,min(10vw,14vh),96px)}
+.devices{display:flex;gap:14px;justify-content:center;margin-top:28px}
+#lobby .devices button{display:grid;justify-content:center;gap:8px;justify-items:center;font:bold 20px Arial;min-width:min(38vw,190px);padding:20px 8px;border-radius:16px;background:#0b201dcc}
+#lobby .devices button:hover,#lobby .devices button:focus-visible{border-color:#ceff48;background:#183b2b}
+.devices svg{width:43px;stroke:#ceff48;fill:none;stroke-width:2.4}
+.devices span{font:500 13px 'Segoe UI',sans-serif;color:#d0dbd9}
+#lobby #changeInput{width:auto;padding:7px 12px}
+.touch #lobby input{font-size:16px}
+.touch:not(:has(#lobby)){overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.touch #help,.touch #panel .mouseTip,.touch #panel>div[style^="font-size:13px"],.touch #panel>small[style]{display:none!important}
+.touch #panel{z-index:8;max-width:96vw;padding:12px;top:50%;overscroll-behavior:contain}
+.touch #panel h1{font-size:26px}
+.touch header,.touch nav{z-index:4;top:max(8px,env(safe-area-inset-top));height:40px;transform:none;font-size:12px}
+.touch header{left:max(10px,env(safe-area-inset-left));gap:0}
+.touch header b,.touch header strong,.touch time{padding:8px;font-size:12px}
+.touch header strong{font-size:18px}
+.touch nav{right:max(10px,env(safe-area-inset-right));gap:5px}
+.touch nav button{width:41px;height:40px;padding:8px}
+.touch footer{left:max(12px,env(safe-area-inset-left));bottom:calc(var(--joy) + var(--base) + 12px);padding:6px 10px;font-size:11px;pointer-events:none}
+.touch footer b{font-size:19px}
+.touch footer div{width:90px}
+.touch #notice{top:16%;font-size:12px;padding:7px;width:max-content;max-width:76vw;pointer-events:none}
+.touch #charge{bottom:10vh!important;padding:6px!important;font-size:12px}
+.touch #power{width:14vw}
+.touch{--joy:clamp(110px,min(32vw,34vh),164px);--base:max(14px,env(safe-area-inset-bottom));--key:clamp(46px,min(9.2vw,15vh),74px)}
+#touchPad,#lookPad{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#joystick,#actions{position:absolute;bottom:var(--base);touch-action:none}
+#joystick{left:max(5vw,env(safe-area-inset-left));width:var(--joy);height:var(--joy);background:radial-gradient(circle,#10212685 48%,#10212655 49%);border-radius:50%;border:2px solid #fff9;display:grid;place-items:center;box-shadow:0 2px 14px #0002}
+#joystick i{width:42%;height:42%;background:#fff9;border-radius:50%;border:2px solid white;box-shadow:0 4px 16px #0004}
+#joystick.down i{background:#ceff48dc}
+#actions{right:max(3vw,env(safe-area-inset-right));display:grid;grid-template-columns:repeat(3,var(--key));gap:6px}
+#actions button{padding:2px;height:var(--key);background:#102024cd;border-radius:50%;border:1px solid #ffffff90;font:700 clamp(10px,1.5vw,14px)/1.1 Arial;box-shadow:0 3px 10px #0002;touch-action:none}
+#actions button.page{color:#ceff48;border-color:#ceff48a0}
+#actions [data-code=KeyB]{background:#ceff48ed;color:#102024}
+#actions [data-code=KeyJ]{background:#ffffffe0;color:#102024}
+#actions button.down{background:#ff9859;color:#14201e;transform:scale(.92)}
+#actions[data-page=drill] button:last-child{grid-column:2}
+@media(orientation:portrait){
+ .touch nav{top:58px}
+ .touch #notice{top:20%}
+ .touch #charge{bottom:32vh!important}
+ .touch #power{width:28vw}
+ .touch #joystick{left:3vw}
+ .touch footer{left:3vw}
+ .touch #actions{gap:4px}
+}
+@media(max-height:420px){
+ .touch header b{max-width:12vw}
+ .touch #notice{top:17%;font-size:10px}
+ .touch #charge{bottom:3vh!important}
+ .touch #panel{top:50%}
+}
+.touch:not(:has(#lobby)){position:fixed;inset:0;overflow:hidden}.touch canvas{max-width:100%;max-height:100%}
+.matchTime{display:grid;justify-items:center;align-content:center;gap:2px;border-left:1px solid #fff3;padding:0 12px}
+header .matchTime time,.touch header .matchTime time{padding:0;border:0;line-height:1.1}
+header #matchTotal{font:700 9px/1.1 Arial,sans-serif;color:#b8ccc9;letter-spacing:1px;white-space:nowrap}
+.touch .matchTime{padding:0 7px}
+.touch header #matchTotal{font-size:8px;letter-spacing:.4px}

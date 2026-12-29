@@ -2,17 +2,30 @@
 
 **Six-a-side football in your browser.** Name your squad, pick your jersey color, and take on the computer or a friend. Each person controls one footballer at a time while AI teammates make runs, defend, and cover the goal.
 
-[Quick start](#quick-start) · [Play a friend](#play-a-friend) · [Controls](#controls) · [Deploy](#deploy-on-vercel) · [Troubleshooting](#troubleshooting)
+[Quick start](#quick-start) · [Play a friend](#play-a-friend) · [Mobile](#mobile-controls) · [Desktop](#desktop-controls) · [Deploy](#deploy-on-vercel) · [Troubleshooting](#troubleshooting)
 
 ![A multiplayer match between two custom teams, viewed from behind the away player](guest.jpg)
 
 ## Quick start
 
-1. Open `index.html` in a desktop browser with WebGL enabled. If you downloaded a ZIP, extract it first.
+1. Open the deployed site or open `index.html` in a browser with WebGL enabled. Select **Desktop** or **Mobile**. If you downloaded a ZIP, extract it first.
 2. Choose **Adjust your team**. Edit the club name, select a jersey color, and click any of the six player names to rename them. Choose **Save team**.
-3. Select **Play with computer** and press **W** or **J** to kick off. Press **F** in solo mode to practice free kicks.
+3. Pick **Neighbourhood dirt**, **Grass field** or **Fenced court**. Choose **Match length** from 1 to 90 minutes total. The default is 3 minutes with two 90-second halves. The host sets both choices for a room.
+4. Select **Play with computer** and press **W** or **Space** or tap **Pass** to kick off. Press **F** in solo mode to practice free kicks.
 
 Solo play works offline. Team preferences are saved in the current browser. No player account, database, package install, or build step is required.
+
+## Creator settings
+
+Edit [settings.js](settings.js) and redeploy to change the published defaults. Each gameplay feature has a numbered entry with a description. The pause menu has no gameplay switches. Team customization, pitch selection and match length remain in the lobby.
+
+## Match day
+
+After the Gully FC crest fades out, choose your controls and set up a match. The 12-second camera sweep shows both clubs, their six players and their 2–2–1 formations before settling at the centre circle.
+
+The 15-second halftime break shows the score and counts down to the away team's kickoff. The preview and break take no time off the match clock.
+
+At full time, choose **Play Again** for a fresh match with the same teams, ground and duration. In a room, both players must choose **Play Again**. Choose **Lobby** to leave the room.
 
 ## Play a friend
 
@@ -28,15 +41,29 @@ Each room has two human players, one per team. Both browsers receive the team na
 
 **Keep the host window visible.** The host runs the match clock, AI, ball physics, and scoring. Hiding the host tab can pause play. Closing or refreshing the page ends the room. Create a new room for a rematch.
 
-## Controls
+## Mobile controls
+
+Turn your phone sideways for more space. Drag the left joystick to move and swipe the pitch to turn the camera. Hold **Sprint** while moving. Tap **Shoot / Tackle** to shoot with the ball or tackle without it.
+
+Hold **Pass** to build power and release to pass. **More** opens lofted passes, through balls, crosses, curl and fakes. **Skills** shows seven moves. Use **Back** to return to the main buttons. Before solo kickoff, tap **Free kicks** to practice.
+
+Each player can choose their own controls in a room. Use **Change controls** at the bottom of the lobby to switch before playing.
+
+## Aim a restart
+
+Move the mouse left or right to turn the kicker and the camera. On mobile, swipe the look area. The dotted line shows your aim. After you turn toward a teammate, their name appears above them. Press **Space** to pass or throw to that player.
+
+Use **left click** to shoot a free kick, cross from a corner or play a long goal kick. At a penalty, move the marker across the goal and left-click to shoot. Kickoffs and indirect restarts are passes. In a friend room, the player taking the restart controls the aim.
+
+## Desktop controls
 
 | Action | Keyboard or mouse |
 | --- | --- |
 | Move and turn | **W A S D** to move, mouse to look |
-| Run forward / sprint | Hold left mouse / hold **Shift** while moving |
-| Shoot or standing tackle | **Space** or right mouse |
+| Run forward / sprint | Hold right mouse / hold **Shift** while moving |
+| Shoot or standing tackle | **Left click** or **B** |
 | Curl a shot | Hold **E** and aim left or right while shooting |
-| Ground / lofted / through / cross | Hold **J / U / I / O** to set power, then release |
+| Ground / lofted / through / cross | Hold **Space / U / I / O** to set power, then release. **J** also plays a ground pass |
 | Switch defender | **Q** |
 | Slide tackle / jockey / shield | **X / Z / L** |
 | Fake shot / fake pass | **R / T** |
@@ -84,3 +111,15 @@ Run `node match.test.cjs` from the source directory to check match rules, moveme
 - **Room synchronization** — [online.js](online.js)
 - **Rendering and networking libraries** — [Three.js license](three-LICENSE.txt) and [PeerJS license](peerjs-LICENSE.txt)
 - **Motion data** — [CMU motion capture credits and rebuild notes](MOTION.txt)
+
+## Match assets and sound
+
+Choose Desktop or Mobile to start the lobby playlist. The selector at the top lets you pick any of the nine supplied DavidKBD tracks or turn music off. The music stops when you enter the match. Use **Sound on** in the match toolbar to mute the crowd and effects. Music playback needs a browser with Ogg Vorbis support.
+
+- **Soccer fields by MrJaneLAB** — three pitches, markings, goals, fences, benches, flags and surrounding streets from Neighbourhood Soccer Fields. Each pitch fits the existing match dimensions. The grass and court nets follow the simulated net. The dirt pitch has open wooden goals. All three use the dirt scene’s houses, terraces, walls, floodlights, cables, grass tufts and clear-sky panorama. Turn on the stadium and crowd in the pause menu for extra stands.
+- **HighPSI Studios** — SoccerBall LOD0 and PBR maps, CC0 1.0.
+- **Quaternius** — Universal Animation Library Standard, CC0 1.0. Walking, jogging, sprinting and reaction clips complement the selected football animations. Full joint rotations drive the players. Kicks, tackles and throws still use the game’s contact poses.
+- **Characters** — all four supplied characters appear on the pitch. The animated GLB retains its original skin weights. The three static models use custom bindings to the same 65-joint skeleton. Team colours tint the shirts while the original kit designs vary.
+- **Music** — DavidKBD, Interstellar Essential Edition. **Effects** — Football (Soccer) Pack Vol 1 supplies the crowds, kicks, passes, whistles, impacts, slides, saves and goal sounds.
+
+The assets directory is required for play. Keep the original downloads and conversion workspace private. The field pack permits use in a finished game with the credit above and prohibits standalone redistribution. Check the original character, audio and animation download terms and complete any required attribution before public distribution.

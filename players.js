@@ -29,8 +29,8 @@ function combineDetails(parent){
  combined.castShadow=combined.receiveShadow=true;parent.add(combined)
 }
 function makeFootballer(index,side,id,name,no){
- const height=[1,.94,1.05,1.09,.98,1.04,1.03,.96,1,1.1,.95,1.07][index];
- const build=[1,.92,.97,1.08,1.1,.99,1.03,.95,1.07,1.06,.93,1.12][index];
+ const height=1;
+ const build=1;
  const skin=complexions[index],color=side===1?fixtureData?.home[7]:fixtureData?.away[7];
  const kit=color?parseInt(color.slice(1),16):side===1?0xb9ee22:0xff4b22;
  const light=(kit>>16)*.299+((kit>>8)&255)*.587+(kit&255)*.114;
@@ -389,6 +389,7 @@ function accelerationForce(acceleration,effort){return .095*acceleration+1.28*ef
 // restore a neutral parent transform before the next foot-lock solve.
 function startGroundAction(p,kind,side){
  if(p.action||p.warp||p===owner)return;
+ if(kind==="slide")playCue("slide");
  p.action={kind,side,age:0,marked:false,duration:kind==='slide'?.78:.96};
  if(kind==='slide')p.vel.addScaledVector(p.dir,3.3);
  for(const foot of p.motion.feet){foot.locked=false;foot.release=0}
@@ -482,6 +483,7 @@ function playerPose(p,dt){
   p.arms[0].rotation.z-=w*.6;p.arms[1].rotation.z+=w*.6
  }
  if(p.impact)impactPose(p);
+ footballPose(p,dt);
  physicalPose(p,false);
  updateAppearance(p,dt)
 }

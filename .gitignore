@@ -1,0 +1,17 @@
+# Local asset sources and conversion workspace
+/.work/
+/characters/
+/football/
+/player animations/
+/Neighbourhood_Soccer_Fields/
+/Football (Soccer) Pack Vol 1/
+/Universal Animation Library*/
+/DavidKBD - Interstellar-essential edition/
+/character.fbx
+/*.zip
+/*.jpg
+!/guest.jpg
+!/lobby.jpg
+/player-preview/
+/assets/*.jpg
+/assets/*.png

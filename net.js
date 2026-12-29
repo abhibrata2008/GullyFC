@@ -75,11 +75,12 @@ function createNet(side){
   }
   position.needsUpdate=true
  }
- return {side,solve,reset,rest,xyz,position}
+ return {mesh,side,solve,reset,rest,xyz,position}
 }
 const nets=[createNet(-1),createNet(1)];
 let catchState=null;
 function startCatch(){
+ playCue(velocity.length()<10?'softGoal':'goal');playCue('cheer');
  const side=Math.sign(bp.z);
  if(owner)velocity.copy(owner.vel);
  owner=null;receiver=null;

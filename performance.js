@@ -1,6 +1,4 @@
 "use strict";
-option(73,'Player attributes');
-document.getElementById('opt73').addEventListener('change',()=>showProfile(active));
 // Roster order is fixed at creation, even after a sending off.
 // Pace, balance, control, passing, tackling, each out of 100.
 const profiles=[
@@ -26,7 +24,6 @@ function ratePass(p,w){
  velocity.applyAxisAngle(soleUp,error).multiplyScalar(1+.21*(p.passing-.8))
 }
 
-option(74,'Input buffering');
 let queued=null,queuedAim=null;
 function clearQueue(){queued=null}
 function waitingFor(p,code){
@@ -40,7 +37,7 @@ function waitingFor(p,code){
 function bufferAction(code){
  if(!features[74]||drill||paused||restart||mode!=='play')return false;
  const p=active,attack=owner===p||receiver===p&&!owner;
- if(code==='KeyX'?attack:code!=='Space'&&!attack)return false;
+ if(code==='KeyX'?attack:code!=='KeyB'&&!attack)return false;
  clearQueue();
  if(!waitingFor(p,code))return false;
  queued={code,p,attack,aim:input(),start:playTime,expiry:playTime+.32,released:false};
@@ -55,7 +52,7 @@ function drainQueue(){
  clearQueue();
  queuedAim=aim;
  try{
-  if(code==='Space')action();
+  if(code==='KeyB')action();
   else if(code==='KeyX')slide(p);
   else if(passKeys[code]){
    startPass(code);
@@ -68,7 +65,6 @@ function drainQueue(){
  }finally{queuedAim=null}
 }
 
-option(75,'Stamina & pressure');
 function strain(p){
  if(!features[75]||drill||restart)return 0;
  let crowd=0;

@@ -1,5 +1,4 @@
 "use strict";
-option(87,'Animated crowd');
 const terraces=group(),audience=[],fanTime={value:0},cheer={value:0};
 let stadiumSeed=773;
 function stadiumRand(){stadiumSeed=stadiumSeed*16807%2147483647;return stadiumSeed/2147483647}
@@ -109,7 +108,6 @@ function updateStadium(dt){
  cheer.value=catchState?Math.min(1,catchState.age*2.5):Math.max(0,cheer.value-dt*1.7)
 }
 
-option(88,'Stadium details');
 const venue=group();
 let boardMap;
 function architecture(){
@@ -166,7 +164,6 @@ function architecture(){
  }
 }
 
-option(89,'Sideline staff');
 const staffGroup=group(),crew=[];
 function recruit(role,x,z){
  const root=group(staffGroup,x,0,z);
@@ -250,7 +247,6 @@ function animateStaff(){
 }
 function smoothPulse(t){return T.MathUtils.smoothstep(sin(t*1.68),-.35,.6)}
 
-option(90,'Living sky');
 const clothTime={value:0},skySetting={value:1};
 let skyMode=-1,lastHDR,cloudDome;
 function skySetup(){
@@ -270,7 +266,7 @@ function skySetup(){
    const corner=i===0;
    const x=corner?s*X:s*(X+4),z=corner?e*Z:e*(i*Z/4);
    const y=corner?1.28:11.9;
-   if(!corner)box(scene,0x445464,x,11.65,z,.057,1.8,.057);
+   if(!corner)box(venue,0x445464,x,11.65,z,.057,1.8,.057);
    const m=cloth.clone();m.onBeforeCompile=cloth.onBeforeCompile;
    m.color.setHex(corner?0xff4a1e:(i%2?0xbbee37:0x168888));
    const f=new T.Mesh(flag,m);f.position.set(x,y,z);
@@ -299,11 +295,17 @@ function skySetup(){
    vec3 base=mix(vec3(1.08,1.38,1.64),vec3(.065,.32,.82),h);
    vec3 cloud=vec3(1.8,1.68,1.58);
    if(setting==1.){
-    base=hdr?texture2D(env,vec2(atan(d.z,d.x)*.15915494+.5,asin(d.y)*.31830989+.5)).rgb:mix(vec3(1.,.72,.39),vec3(.14,.46,.85),h);
-    cloud=vec3(1.06,.69,.46);clouds*=.58;
+    base=mix(vec3(.36,.69,1.05),vec3(.055,.28,.68),sqrt(h));
+    cloud=vec3(1.38,1.29,1.18);clouds*=.64;
    }else if(setting==2.){
     base=mix(vec3(.057,.068,.15),vec3(.003,.009,.031),h);
     cloud=vec3(.061,.082,.14);
+   }
+   if(hdr&&setting!=2.){
+    vec2 uvSky=vec2(atan(d.z,d.x)*.15915494+.5,asin(max(.005,d.y))*.31830989+.5);
+    vec3 clearSky=texture2D(env,uvSky).rgb;
+    base=clearSky*(setting==1.?vec3(.89,.78,.67):vec3(1.));
+    clouds=0.;
    }
    gl_FragColor=vec4(mix(base,cloud,clouds*.83),1.);
   }`
@@ -311,7 +313,7 @@ function skySetup(){
  cloudDome.renderOrder=-10;cloudDome.frustumCulled=false;scene.add(cloudDome)
 }
 function weather(){
- const living=features[90],modeId=living?Number($('daytime').value||1):1;
+ const living=features[90],modeId=living?matchDefaults.daytime:1;
  clothTime.value=living?elapsed:0;
  skySetting.value=modeId;
  cloudDome.position.copy(camera.position);cloudDome.visible=living;

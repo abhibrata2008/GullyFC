@@ -1,21 +1,7 @@
 "use strict";
-// The match and skills menus already use option IDs through 56.
-option(57,'Pass assistance');
-const assistSlider=document.getElementById('aimAssist');
-function displayAssist(){
- const value=Number(assistSlider.value??100);
- document.getElementById('assistLevel').textContent=value===0?'Manual':value===100?'Assisted':value+'%';
-}
-assistSlider.oninput=()=>{
- const toggle=document.getElementById('opt57');
- toggle.checked=features[57]=true;displayAssist()
-};
-document.getElementById('opt57').addEventListener('change',()=>{
- if(features[57])displayAssist();else document.getElementById('assistLevel').textContent='Manual'
-});
-displayAssist();
 const stick=new V();
 function pollStick(){
+ if(fixtureData?.touch)return;
  const pad=globalThis.navigator?.getGamepads?.()?.[0];
  stick.set(pad?.axes[0]||0,0,pad?.axes[1]||0);
  if(stick.lengthSq()<.04)stick.setScalar(0);
@@ -23,7 +9,7 @@ function pollStick(){
 }
 function aimPass(p,target){
  if(!human(p)||restart)return target;
- const aim=input(),assist=features[57]?Number(assistSlider.value??100)/100:0;
+ const aim=input(),assist=features[57]?matchDefaults.passAssist:0;
  if(!aim.lengthSq()){
   if(assist===1)return target;
   aim.copy(p.dir)
@@ -33,8 +19,7 @@ function aimPass(p,target){
  return aim.applyAxisAngle(soleUp,angle*assist).multiplyScalar(line.length()).add(p.pos)
 }
 
-option(58,'Power passing');
-const passKeys={KeyJ:'Ground',KeyU:'Loft',KeyI:'Through',KeyO:'Cross'};
+const passKeys={Space:'Ground',KeyJ:'Ground',KeyU:'Loft',KeyI:'Through',KeyO:'Cross'};
 const padKeys=['KeyJ','KeyO','KeyU','KeyI'];
 const padHeld=new Set();
 let charging=null;
@@ -55,7 +40,7 @@ function cancelPass(){
 function startPass(code){
  if(bufferAction(code))return;
  if(charging||owner!==active||active.warp||active.action||restart||mode!=='play')return;
- if(!features[58]){if(code==='KeyJ')strike(active,true);return}
+ if(!features[58]){if(passKeys[code]==='Ground')strike(active,true);return}
  charging={p:active,code,start:playTime,type:passKeys[code]};
  document.getElementById('passType').textContent=charging.type;
  showCharge()
@@ -78,7 +63,6 @@ function passRecipient(p,type){
  const box=flat(0,-p.side*(Z-5));
  return nearest(outfield(p.side).filter(q=>q!==p),box)
 }
-option(59,'Lead passes');
 function paceFor(distance,type,power){
  const air=type==='Loft'||type==='Cross';
  const pace=air?clamp(distance*.56+6,9,22):clamp(6+distance*.84,8,24);
@@ -111,7 +95,6 @@ function drivePass(w){
  spin.set(0,0,0)
 }
 
-option(60,'Body orientation');
 function bodyPenalty(p,line){
  if(!features[60]||restart)return 0;
  const facing=flat(0,-1).applyQuaternion(p.root.quaternion);
@@ -126,7 +109,6 @@ function applyBodyPenalty(w){
  spin.multiplyScalar(1-.22*effort)
 }
 
-option(61,'Smart runs');
 let caller=null,callUntil=0,nextCall=0;
 function offsideLine(side){
  const depths=players.filter(q=>q.side!==side).map(q=>-side*q.pos.z);

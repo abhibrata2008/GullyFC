@@ -44,11 +44,19 @@ function animatePlayer(p,dt){
  const heading=Math.atan2(-p.dir.x,-p.dir.z);
  const delta=heading-p.root.rotation.y;
  const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
- if(p.skill?.index===5){
+ if(restart?.taker===p&&!restart.pending&&!restart.taking){
+  p.root.rotation.y=restart.yaw
+ }else if(p.skill?.index===5){
   const m=p.skill;
   p.root.rotation.y=Math.atan2(-m.face.x,-m.face.z)+m.sign*2*pi*T.MathUtils.smoothstep(m.age,0,m.windup+.1)
- }else if(p===active&&mousePlay()&&!p.warp&&!p.poke&&!p.action&&!p.jockey)p.root.rotation.y=pointer.yaw;
- else p.root.rotation.y+=clamp(turn,-dt*13,dt*13);
+ }else if(p===active&&mousePlay()&&!p.warp&&!p.poke&&!p.action&&!p.jockey){
+  const facingCamera=p.dir.x*sin(pointer.yaw)+p.dir.z*cos(pointer.yaw)>.01;
+  if(facingCamera)m.returnTurn=true;
+  if(m.returnTurn){
+   p.root.rotation.y+=clamp(turn,-dt*13,dt*13);
+   if(!facingCamera&&Math.abs(turn)<=dt*13)m.returnTurn=false
+  }else p.root.rotation.y=pointer.yaw
+ }else p.root.rotation.y+=clamp(turn,-dt*13,dt*13);
  m.turn+=(clamp(turn,-.55,.55)*Math.min(speed/5,1)-m.turn)*(1-Math.exp(-dt*10));
  p.upper.rotation.set(m.pose[0],.08*(m.pose[1]-m.pose[6]),m.turn*.26);
  bankBody(p,dt);

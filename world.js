@@ -1,5 +1,5 @@
 "use strict";
-const largerPitch=!new URLSearchParams(location.search).has('compact');
+const largerPitch=features[47];
 const X=largerPitch?22:16,Z=largerPitch?31:24,practiceOffset=24-Z; // Half-width and half-length in metres
 const T=THREE, scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.08,170),renderer=new T.WebGLRenderer({antialias:true});
 document.body.append(renderer.domElement);
@@ -10,7 +10,7 @@ const V=T.Vector3,pi=Math.PI, sin=Math.sin,cos=Math.cos;
 let seed=210;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 const range=(a,b)=>a+(b-a)*rand(),pick=a=>a[Math.floor(rand()*a.length)];
-scene.fog=new T.FogExp2(0xffe2ba,.0125);
+scene.fog=new T.FogExp2(0xffe2ba,0);
 scene.add(new T.HemisphereLight(0xfff6ec,0xb5b990,1.68));
 const sun=new T.DirectionalLight(0xffebc9,2.35);
 sun.position.set(-12,21,-35);scene.add(sun);sun.castShadow=true;
@@ -53,7 +53,11 @@ const pitchVertices=pitchMesh.attributes.position;
 for(let i=0;i<pitchVertices.count;i++){
  const x=pitchVertices.getX(i),z=pitchVertices.getZ(i);
  const edge=T.MathUtils.smoothstep(Math.min(X-Math.abs(x),Z-Math.abs(z)),0,2);
- const relief=.043*sin(.84*x+.33*z)*cos(.73*z)+.017*sin(1.63*z-.74*x)+.009*sin(2.12*x+1.7*z);
+ // Resample the supplied 50 × 30 m field onto the match collision grid.
+ const u=Math.max(0,Math.min(119.999,z*50/Z+60)),v=Math.max(0,Math.min(79.999,x*30/X+40));
+ const base=Math.floor(v)*121+Math.floor(u),a=u%1,b=v%1;
+ const sample=k=>pitchSource[k][2]*(1-a)+pitchSource[k+1][2]*a;
+ const relief=(1-b)*sample(base)+b*sample(base+121);
  pitchVertices.setY(i,edge*relief)
 }
 pitchMesh.computeVertexNormals();
@@ -69,7 +73,7 @@ function groundHeight(x,z){
 }
 const field=new T.Mesh(pitchMesh,new T.MeshStandardMaterial({map:grass}));
 field.receiveShadow=true;scene.add(field);
-if(Z>28)for(const end of [-1,1]){
+if(!renderer.getContext&&Z>28)for(const end of [-1,1]){
  const apron=new T.Mesh(new T.PlaneGeometry(64,4),new T.MeshStandardMaterial({color:0x708238}));
  apron.rotation.x=-pi/2;apron.position.z=end*34;apron.receiveShadow=true;scene.add(apron)
 }
@@ -204,11 +208,12 @@ function updateGrass(seconds){
  for(const tile of turfTiles){
   const d=tile.boundingSphere.center.distanceTo(camera.position);
   const density=1-.86*T.MathUtils.smoothstep(d,10,35);
-  tile.count=Math.round(tile.userData.capacity*density)
+  tile.count=Math.round(tile.userData.capacity*density*.27)
  }
 }
 const town=group();
 function line(points,color,opacity=1){
+ if(renderer.getContext)return;
  let l=new T.Line(new T.BufferGeometry().setFromPoints(points.map(p=>new V(...p))),new T.LineBasicMaterial({color,transparent:opacity<1,opacity}));scene.add(l)
 }
 for(let s of [-1,1]){
@@ -222,26 +227,6 @@ for(let s of [-1,1]){
 
  for(let x of [-X,X]){box(town,0xfff1c4,x,.7,s*Z,.045,1.4,.045)}
 }
-function house(x,z,rot){
- let g=group(town,x,0,z);g.rotation.y=rot;
- let w=range(5,8),n=pick([1,2,2,3]),h=n*3.15,wall=pick([0xeaa576,0x73bcb4,0xffdea2,0xe7bcb1,0xa0b7be,0xf6d486]),trim=0xf5e5c9;
- box(g,wall,0,h/2,0,w,h,5);box(g,wall,0,h+.38,2.38,w,.75,.2);
- shape(g,tube,0x293338,1,h+.82,0,1.55,1.65,1.55);
- for(let i=0;i<4;i++)shape(g,tube,0x414643,1,h+.3+i*.38,0,1.6,.05,1.6);
- for(let k=0;k<n;k++){
- let y=k*3.15;
- box(g,trim,0,y+3.1,0,w+.32,.18,5.55);
- for(let a of [-1,0,1]){
- let u=a*w*.32;
- box(g,0x353e40,u,y+1.46,2.53,1.17,1.65,.09);
- box(g,trim,u,y+2.39,2.72,1.57,.11,.62);
- for(let j=-2;j<=2;j++)box(g,0x757374,u+j*.21,y+1.46,2.6,.034,1.65,.04);
- }
- if(k&&rand()<.72){box(g,trim,0,y,3,w*.91,.16,1.2);box(g,0x424543,0,y+1,3.56,w*.91,.07,.07);
- for(let j=-10;j<=10;j++)box(g,0x494846,j*w*.045,y+.53,3.56,.04,1,.04);
- for(let j=-1;j<=1;j++)box(g,pick([0xd45137,0x447998,0xffcf45]),j*1.4,y+.59,3.63,.85,.83,.06)}
- }
-}
 function tree(x,z){
  let h=range(4,8);
  shape(town,tube,0x59412a,x,h*.45,z,.45,h*.9,.44);
@@ -250,7 +235,6 @@ function tree(x,z){
  shape(town,rock,pick([0x56742b,0x365e27,0x82982e,0x304f23,0x759234]),x+r*cos(a),h+range(-1,1.9)-r*.37,z+r*sin(a),w,w*.87,w).rotation.y=a}
 }
 for(let s of [-1,1]){
- for(let j=-4;j<=4;j++){house(j*7,s*range(Z+9,Z+14),s<0?0:pi);house(s*range(X+19,X+22),j*7,-s*pi/2)}
  for(let j=-3;j<=3;j++){tree(j*7+range(-2,2),s*range(Z+6.5,Z+8)-(s<0&&Math.abs(j)<2?6:0));tree(s*range(X+16,X+18),j*7+range(-2,2))}
  for(let j=-10;j<=10;j++)for(let side of [true,false]){
  if(side&&s===1&&j===0)continue;
@@ -272,6 +256,6 @@ let batches=new Map();
 town.traverse(o=>{if(o.isMesh){let k=o.geometry.type==='ConeGeometry'?'flag':o.geometry;if(!batches.has(k))batches.set(k,[]);batches.get(k).push(o)}});
 for(let list of batches.values()){
  let m=new T.InstancedMesh(list[0].geometry,new T.MeshStandardMaterial(),list.length);
- list.forEach((o,i)=>{m.setMatrixAt(i,o.matrixWorld);m.setColorAt(i,o.material.color)});m.castShadow=list[0].geometry!==rock;m.receiveShadow=true;scene.add(m)
+ list.forEach((o,i)=>{m.setMatrixAt(i,o.matrixWorld);m.setColorAt(i,o.material.color)});m.castShadow=list[0].geometry!==rock;m.receiveShadow=true;m.visible=!renderer.getContext;scene.add(m)
 }
 scene.remove(town);

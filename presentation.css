@@ -1,0 +1,42 @@
+#splash,#broadcast{
+ position:fixed;inset:0;z-index:10000;display:grid;place-items:center;text-align:center;
+ --acid:#caff43;--ink:#07171c;font-family:"Segoe UI",Arial,sans-serif;overflow:hidden
+}
+#splash{background:repeating-linear-gradient(117deg,#ffffff03 0 2px,transparent 2px 10px),radial-gradient(ellipse at 50% 38%,#214743,#06161a 65%);animation:reveal 3s both}
+#splash:after{content:"";position:absolute;inset:-20% 0;background:var(--acid);transform:skew(-25deg);animation:wipe 3s both}
+.identity{font:italic 1000 min(15vw,12vh)/1 Arial;letter-spacing:-.075em;animation:badge 3s both}
+.identity svg{width:1.65em;height:1.9em;display:block;margin:0 auto .25em;filter:drop-shadow(0 10px 18px #0006)}
+.identity i{color:var(--acid)}
+.identity small{display:block;margin-top:1em;font:800 .145em Arial;letter-spacing:.32em}
+@keyframes reveal{0%,90%{clip-path:inset(0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes wipe{0%{transform:translateX(-145%) skew(-25deg)}26%,78%{transform:translateX(145%) skew(-25deg)}100%{transform:translateX(-145%) skew(-25deg)}}
+@keyframes badge{0%,9%{opacity:0;transform:scale(1.6) translateY(20%)}26%{opacity:1;transform:scale(.96)}78%{transform:scale(1.05)}95%,100%{opacity:0;transform:scale(.6)}}
+body.onAir> :is(header,footer,nav,div,section,aside,button,main):not(#broadcast,#lobby,#splash){display:none!important}
+#broadcast{background:linear-gradient(#00131880,transparent 30% 60%,#00131899);box-shadow:inset 0 4vh #051015,inset 0 -4vh #051015;pointer-events:auto}
+#broadcast>div{width:min(92vw,1080px);animation:rise .55s both}
+@keyframes rise{from{opacity:0;transform:translateY(2em)}}
+#broadcast .slug{background:var(--acid);color:var(--ink);display:inline-flex;align-items:center;gap:.7em;padding:.45em 1.2em;font:900 clamp(11px,2vmin,18px) Arial;letter-spacing:.15em;text-transform:uppercase;transform:skew(-7deg)}
+.slug svg{width:1.7em;height:1.9em}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#05171df2;padding:.5em 0;font:italic 1000 clamp(19px,4.4vmin,48px)/1.1 Arial;text-transform:uppercase}
+.duel b,.filmSquad b{overflow-wrap:anywhere;border-bottom:4px solid var(--strip);margin:0 5%;padding:.25em}
+.duel strong{font-size:1.3em;color:var(--acid);white-space:nowrap}
+#broadcast .lineups{display:flex;width:min(95vw,112vh,1060px);gap:2vw}
+.filmSquad{flex:1;min-width:0;background:#061820ed;padding:1.5vmin;box-shadow:0 2vh 5vh #0003}
+.filmSquad b{display:block;font:italic 900 clamp(14px,3vmin,32px) Arial;text-transform:uppercase}
+.filmSquad small{display:block;margin:1vmin;font-size:clamp(11px,2vmin,18px)}
+.pitchMap{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);height:min(56vh,54vw);background:radial-gradient(circle,transparent 16%,#fff4 16% 16.5%,transparent 17%),linear-gradient(transparent 49.7%,#fff4 50%,transparent 50.4%),#175045;border:1px solid #ffffff60}
+.pitchMap>div{align-self:center;min-width:0;overflow-wrap:anywhere;font-size:clamp(10px,1.85vmin,17px);line-height:1.07}
+.pitchMap>div:first-child,.pitchMap>div:last-child{grid-column:span 2}
+.pitchMap span{display:grid;place-items:center;margin:0 auto .25em;width:2em;height:2em;border-radius:50%;background:var(--strip);color:var(--trim);box-shadow:0 3px 5px #0006}
+#broadcast .bottom{align-self:end;margin-bottom:9vh}
+#broadcast .result{background:#07171ce8;padding:2vh 0;color:white;font:italic 1000 clamp(28px,6vh,72px) Arial;text-transform:uppercase}
+#broadcast .actions{padding:1.5vh;background:#07171ce8}
+.actions button{background:#ffffff18;margin:0 .25em;padding:.75em 1.5em;font-size:clamp(12px,2vmin,18px)}
+#again{color:#07171c;background:#caff43}
+#again:disabled{opacity:.75;cursor:default}
+#vote{font-size:14px;margin-top:.6em}
+#vote:empty{display:none}
+.streamer{position:absolute;width:8px;height:16px;top:-6vh;animation:shower 4s linear both;pointer-events:none}
+@keyframes shower{to{transform:translate(8vw,115vh) rotateX(920deg) rotateZ(650deg)}}
+@media(max-aspect-ratio:3/4){#broadcast .lineups{display:grid;grid-template-columns:1fr 1fr}.pitchMap{height:54vh}.duel{font-size:4vw}.pitchMap>div{padding:0 1px}}
+@media(max-height:460px){.pitchMap span{width:1.65em;height:1.65em}.pitchMap{height:61vh}#broadcast .bottom{margin-bottom:6vh}}

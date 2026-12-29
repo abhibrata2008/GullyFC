@@ -1,4 +1,4 @@
-body:has(#lobby)>:is(header,footer,nav,div,section){display:none!important}
+body:has(#lobby)>:is(header,footer,nav,div,section):not(#splash){display:none!important}
 #lobby{position:fixed;inset:0;overflow:auto;z-index:20;background:radial-gradient(ellipse at 83% 24%,#254636,transparent 60%),#0a1618;color:#faf9ea;font:600 16px 'Segoe UI',sans-serif;user-select:text}
 .wrap{margin:auto;width:min(1100px,90%);min-height:100%;display:flex;flex-direction:column}
 .brand,.note,.squad label,#lobby button{display:flex;align-items:center;justify-content:space-between}
@@ -44,3 +44,12 @@ body:has(#lobby)>:is(header,footer,nav,div,section){display:none!important}
 #lobby #feedback{overflow-wrap:anywhere}
 header b{max-width:20vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 @media(max-height:740px) and (min-width:761px){.brand,.note{padding:10px 0}.split{padding:14px 0}.squad{padding:14px 20px}.squad label{margin:10px 0}#lobby h1{font-size:clamp(46px,5.7vw,78px);margin:14px 0}#lobby p{margin:8px 0 14px}#pitch{height:300px}#lobby #feedback:empty{display:none}}
+.tunes{margin-left:auto;font:600 14px "Segoe UI",sans-serif;color:#ceff48}
+.tunes select{color:#fff;background:#162f2c;padding:8px;border:1px solid #ffffff36;border-radius:9px;max-width:42vw}
+.note{flex-wrap:wrap}
+@media(max-width:600px){.brand{font-size:18px;gap:5px}.note{font-size:10px}}
+@media(max-height:470px){.touch #soundToggle{max-width:54px;font-size:10px!important}}
+.matchSetup{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(100px,1fr);gap:7px 12px;margin:0 0 15px}
+#lobby .matchSetup label{display:grid;gap:6px;color:#ceff48;font:600 14px "Segoe UI",sans-serif;margin:0}
+.matchSetup select{font:600 15px "Segoe UI",sans-serif;min-width:0;width:100%;padding:10px;color:#fff;background:#162f2c;border:1px solid #ffffff36;border-radius:9px}
+#lobby #halfLength{grid-column:1/-1;font:500 13px "Segoe UI",sans-serif;letter-spacing:0;color:#c5d5cf}
