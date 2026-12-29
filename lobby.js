@@ -69,10 +69,70 @@ if(typeof location!=='undefined' && location.href)(()=>{
   const data=save();preview();edit(false);el('adjust').hidden=true;
   el('choices').hidden=true;return data
  }
- function script(src){
-  return new Promise((resolve,reject)=>{
-   const s=document.createElement('script');s.src=src;s.async=false;s.onload=resolve;s.onerror=()=>reject(Error(src));document.head.append(s)
-  })
+ async function script(src,progress){
+  for(let attempt=0;attempt<3;attempt++){
+   if(attempt){
+    progress?.('Retrying '+src+' ('+attempt+'/2)');
+    await new Promise(resolve=>setTimeout(resolve,700*attempt))
+   }
+   if(closed)throw Error('Connection closed');
+   const ok=await new Promise(resolve=>{
+    const s=document.createElement('script');
+    s.src=src+(attempt&&location.protocol!=='file:'?'?retry='+Date.now():'');
+    s.onload=()=>resolve(true);
+    s.onerror=()=>{s.remove();resolve(false)};
+    document.head.append(s)
+   });
+   if(ok)return
+  }
+  throw Error('Could not download '+src+'. Check your connection or any content blockers and retry.')
+ }
+ async function loadMatch(){
+  const files=Array.from(document.querySelectorAll('script[data-src]'),s=>s.dataset.src)
+   .filter(src=>!/^assets\/(Court|Grass_Field|Dirt_Field)\.js$/.test(src)||src==='assets/'+fixture.pitch+'.js');
+  const assets=files.filter(src=>src.startsWith('assets/')&&src!=='assets/sounds.js');
+  const code=files.filter(src=>!src.startsWith('assets/'));
+  let done=0;
+  const total=assets.length+code.length;
+  const loading=document.createElement('div');
+  loading.id='matchLoading';loading.setAttribute('role','status');
+  loading.innerHTML='<div><small>GULLY FC</small><h2>Loading the stadium</h2><progress></progress><p></p></div>';
+  el('lobby').append(loading);
+  const bar=loading.querySelector('progress'),note=loading.querySelector('p');
+  bar.max=total;bar.value=0;
+  const status=text=>{note.textContent=text};
+  async function load(src){
+   await script(src,status);
+   bar.value=++done;
+   status(done+' / '+total+' files loaded')
+  }
+  // Load independent data in small groups. Texture extensions need their base maps first.
+  const extensions=['kitArt','playersArt','groundBaseColor','groundNormal','groundORM'];
+  const queue=assets.filter(src=>!extensions.includes(src.slice(7,-3)));
+  const worker=async()=>{
+   while(queue.length){
+    const src=queue.shift();
+    await load(src);
+    if(src==='assets/pitchTextures.js')queue.unshift('assets/groundNormal.js','assets/groundORM.js','assets/groundBaseColor.js');
+    if(src==='assets/surfaces.js')queue.push('assets/kitArt.js','assets/playersArt.js')
+   }
+  };
+  status('Downloading the pitch and players…');
+  await Promise.all(Array.from({length:4},worker));
+  // Preload small scripts together, then execute in order so a retry never skips a dependency.
+  if(location.protocol!=='file:')for(const src of code){
+   const link=document.createElement('link');link.rel='preload';link.as='script';link.href=src;document.head.append(link)
+  }
+  let startupError;
+  const onError=e=>{if(e.filename)startupError=Error('Could not start '+e.filename.split('/').pop()+'. '+e.message)};
+  window.addEventListener('error',onError);
+  try{
+   for(const src of code){
+    if(src==='game.js')status('Starting the match…');
+    await load(src);
+    if(startupError)throw startupError
+   }
+  }finally{window.removeEventListener('error',onError)}
  }
  let peer,connection,launched=false,closed=false,timeout;
  function fail(message){
@@ -93,9 +153,16 @@ if(typeof location!=='undefined' && location.href)(()=>{
   window.fixture={pitch:ground.value,minutes:minutes(),home,away,role,connection,fail,touch:document.body.classList.contains("touch")};
   el("clock").textContent=String(minutes()).padStart(2,"0")+":00";
   try{
-   await Promise.all([...document.querySelectorAll('script[data-src]')].map(s=>script(s.dataset.src)));
-   if(!closed){matchAudio.enter();el('lobby').remove()}
-  }catch{fail('Game files could not load. Refresh and try again.')}
+   await loadMatch();
+   if(closed)return;
+   el('lobby').remove();
+  }catch(error){console.error(error);fail(error.message);return}
+  // Audio is optional. A slow sound pack or unavailable audio device must not block kickoff.
+  try{
+   matchAudio.enter();
+   await script('assets/sounds.js');
+   if(typeof mode!=='undefined'&&mode!=='end')playCue('crowd',false)
+  }catch(error){console.warn('Match audio unavailable',error)}
  }
  el('solo').onclick=()=>launch(squad(),['BLOCK','ALI','SAM','NEIL','ROHAN','OM','ARYAN',kit.value==='#ff4b22'?'#b9ee22':'#ff4b22'],'solo');
  async function connect(host){

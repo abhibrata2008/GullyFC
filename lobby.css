@@ -53,3 +53,7 @@ header b{max-width:20vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidde
 #lobby .matchSetup label{display:grid;gap:6px;color:#ceff48;font:600 14px "Segoe UI",sans-serif;margin:0}
 .matchSetup select{font:600 15px "Segoe UI",sans-serif;min-width:0;width:100%;padding:10px;color:#fff;background:#162f2c;border:1px solid #ffffff36;border-radius:9px}
 #lobby #halfLength{grid-column:1/-1;font:500 13px "Segoe UI",sans-serif;letter-spacing:0;color:#c5d5cf}
+#matchLoading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 10%,#254636,#0a1618 75%)}
+#matchLoading h2{font:italic 900 clamp(24px,5vw,54px) Arial;text-transform:uppercase;letter-spacing:-.045em;margin:16px 0}
+#matchLoading progress{width:min(78vw,420px);height:14px;accent-color:#ceff48}
+#lobby #matchLoading p{margin:12px auto}
